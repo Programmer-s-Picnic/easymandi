@@ -27,6 +27,10 @@ void main() {
       onQuantityChanged:(_,delta)=>changes.add(delta),
       onFavoriteTap:(p)=>favorites.add(p.id),
     )))));
+    final grid=tester.widget<SliverGrid>(find.byType(SliverGrid));
+    final delegate=grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount,3);
+    expect(tester.takeException(),isNull);
     expect(find.text('₹40'),findsOneWidget);
     expect(find.text('Market ₹55'),findsOneWidget);
     expect(find.text('Market saving ₹15'),findsOneWidget);
