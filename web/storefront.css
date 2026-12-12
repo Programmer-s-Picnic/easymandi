@@ -825,3 +825,77 @@ padding:2px 6px;border-radius:6px;margin-top:4px;white-space:normal}
   }
   .previously-purchased{padding:8px}
 }
+
+/* Narrow category rail plus three product columns (2026-12-12). */
+.catalog-layout{
+  display:grid;
+  grid-template-columns:clamp(76px,12vw,130px) minmax(0,1fr);
+  grid-template-areas:"previous previous" "categories products";
+  column-gap:12px;
+  align-items:start;
+  min-width:0;
+}
+.catalog-layout>.previously-purchased{grid-area:previous;min-width:0}
+.catalog-layout>#filters{
+  grid-area:categories;display:flex;flex-direction:column;flex-wrap:nowrap;
+  align-items:stretch;gap:5px;min-width:0;padding:5px;
+  background:#fff;border:1px solid #e1ebe3;border-radius:12px;
+}
+.catalog-layout>#filters button{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  min-width:0;width:100%;min-height:48px;padding:7px 3px;gap:4px;
+  border-radius:8px;text-align:center;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.25;font-size:12px;
+}
+.catalog-layout>#filters .category-photo{
+  width:36px;height:36px;object-fit:cover;
+}
+.catalog-layout>#products{
+  grid-area:products;grid-template-columns:repeat(3,minmax(0,1fr));
+  min-width:0;
+}
+@media(max-width:760px){
+  .catalog-layout{
+    grid-template-columns:clamp(56px,18vw,80px) minmax(0,1fr);
+    column-gap:5px;
+  }
+  .catalog-layout>#filters{padding:3px;gap:4px;border-radius:9px}
+  .catalog-layout>#filters button{font-size:11px;padding:6px 2px;gap:3px}
+  .catalog-layout>#filters .category-photo{width:30px;height:30px}
+  .catalog-layout>#products{gap:5px}
+  .catalog-layout>#products>.card{padding:4px;border-radius:9px;display:flex;flex-direction:column}
+  .catalog-layout>#products .illustration{
+    height:auto;aspect-ratio:1/1;min-height:0;border-radius:7px;font-size:32px;
+  }
+  .catalog-layout>#products .favorite-button{
+    top:2px;right:2px;width:32px;min-width:32px;height:32px;padding:0;font-size:18px;
+  }
+  .catalog-layout>#products .card h3{font-size:12px;line-height:1.25;margin:5px 0 3px}
+  .catalog-layout>#products .card>small{font-size:11px;line-height:1.25}
+  .catalog-layout>#products .card .row{
+    flex-direction:column;align-items:stretch;justify-content:flex-end;
+    gap:5px;margin-top:auto;padding-top:5px;min-width:0;
+  }
+  .catalog-layout>#products .price{font-size:14px;line-height:1.25;min-width:0}
+  .catalog-layout>#products .mandi-tag,
+  .catalog-layout>#products .mandi-hint,
+  .catalog-layout>#products .compare-price,
+  .catalog-layout>#products .product-savings{
+    font-size:11px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+  }
+  .catalog-layout>#products .mandi-tag{padding:2px 3px}
+  .catalog-layout>#products .step{
+    display:flex;justify-content:center;gap:2px;min-width:0;font-size:12px;
+  }
+  .catalog-layout>#products .step button{
+    flex:0 1 28px;width:28px;min-width:0;height:36px;padding:0;
+    border-radius:7px;font-size:18px;
+  }
+  .catalog-layout>#products .step button:only-child{
+    flex:1 1 auto;width:100%;border:1px solid #176b46;
+    background:#fff;color:#176b46;font-weight:800;
+  }
+}
+@media(max-width:420px){
+  .catalog-layout{margin-inline:-6px}
+}
