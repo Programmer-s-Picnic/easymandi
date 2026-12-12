@@ -769,3 +769,59 @@ padding:2px 6px;border-radius:6px;margin-top:4px;white-space:normal}
 .voice-search-btn[aria-pressed="true"]{background:#176b46;color:#fff;box-shadow:0 0 0 3px #b5e5c5}
 .voice-search-btn[hidden]{display:none!important}
 @media(max-width:600px){.catalog-search-field{flex-basis:100%}.catalog-search-field .search{flex-basis:auto}.catalog-search-tools .voice-search-btn{flex:0 0 48px}}
+
+/* Three-column customer product grids (2026-12-12). */
+#products,.previously-purchased-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#products>.card,.previously-purchased-grid>.card {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  #products,.previously-purchased-grid{gap:6px}
+  #products>.card,.previously-purchased-grid>.card{
+    padding:6px;border-radius:11px;
+    display:flex;flex-direction:column;min-width:0;
+  }
+  #products .illustration,.previously-purchased-grid .illustration{
+    height:auto;aspect-ratio:1/1;min-height:0;border-radius:8px;
+  }
+  #products .favorite-button,.previously-purchased-grid .favorite-button{
+    top:2px;right:2px;width:36px;min-width:36px;height:36px;
+    padding:0;font-size:19px;
+  }
+  #products .card h3,.previously-purchased-grid .card h3{
+    font-size:13px;line-height:1.25;margin:6px 0 3px;
+  }
+  #products .card>small,.previously-purchased-grid .card>small{
+    font-size:11px;line-height:1.3;
+  }
+  #products .card .row,.previously-purchased-grid .card .row{
+    flex-direction:column;align-items:stretch;justify-content:flex-end;
+    gap:6px;margin-top:auto;padding-top:6px;min-width:0;
+  }
+  #products .price,.previously-purchased-grid .price{
+    display:block;font-size:15px;line-height:1.3;min-width:0;
+  }
+  #products .mandi-tag,.previously-purchased-grid .mandi-tag,
+  #products .mandi-hint,.previously-purchased-grid .mandi-hint,
+  #products .compare-price,.previously-purchased-grid .compare-price,
+  #products .product-savings,.previously-purchased-grid .product-savings{
+    font-size:11px;line-height:1.3;white-space:normal;max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  #products .step,.previously-purchased-grid .step{
+    display:flex;justify-content:center;gap:3px;min-width:0;
+    font-size:12px;line-height:1.3;
+  }
+  #products .step button,.previously-purchased-grid .step button{
+    width:30px;height:36px;flex:0 1 30px;padding:0;border-radius:8px;
+    font-size:19px;line-height:1;
+  }
+  #products .step button:only-child,.previously-purchased-grid .step button:only-child{
+    flex:1 1 auto;width:100%;border:1px solid #176b46;
+    background:#fff;color:#176b46;font-weight:800;
+  }
+  .previously-purchased{padding:8px}
+}
