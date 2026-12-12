@@ -33,84 +33,87 @@ class StoreGallery extends StatelessWidget {
     return '🥬';
   }
 
-  Widget _category(String name){
+  Widget _category(String name,{required bool compact}){
     final selected=name==selectedCategory;
     return Semantics(button:true,selected:selected,child:InkWell(
       borderRadius:BorderRadius.circular(14),onTap:()=>onCategorySelected(name),
       child:AnimatedContainer(duration:const Duration(milliseconds:180),
-        padding:const EdgeInsets.symmetric(horizontal:3,vertical:11),
+        padding:EdgeInsets.symmetric(horizontal:2,vertical:compact?8:11),
         decoration:BoxDecoration(color:selected?const Color(0xFFE4EFFF):Colors.transparent,
           borderRadius:BorderRadius.circular(14),
           border:Border.all(color:selected?const Color(0xFFBDD7F3):Colors.transparent)),
         child:Column(mainAxisSize:MainAxisSize.min,children:[
-          Container(height:46,width:46,alignment:Alignment.center,
+          Container(height:compact?32:46,width:compact?32:46,alignment:Alignment.center,
             decoration:BoxDecoration(color:selected?Colors.white:const Color(0xFFF4F8FC),
               borderRadius:BorderRadius.circular(15)),
-            child:Text(_categoryIcon(name),style:const TextStyle(fontSize:26))),
+            child:Text(_categoryIcon(name),style:TextStyle(fontSize:compact?21:26))),
           const SizedBox(height:6),
-          Text(categoryText(name),maxLines:2,overflow:TextOverflow.ellipsis,
-            textAlign:TextAlign.center,style:TextStyle(fontSize:11.5,height:1.12,
+          Text(categoryText(name),maxLines:compact?3:2,overflow:TextOverflow.ellipsis,
+            textAlign:TextAlign.center,style:TextStyle(fontSize:compact?10.5:11.5,height:1.12,
               fontWeight:selected?FontWeight.w800:FontWeight.w500,
               color:selected?const Color(0xFF2258A0):_ink)),
         ]))));
   }
 
-  Widget _photo(Product p){
+  Widget _photo(Product p,{required bool compact}){
     final fallback=Container(alignment:Alignment.center,color:const Color(0xFFEFF5EA),
-      child:Text(p.emoji,style:const TextStyle(fontSize:58)));
+      child:Text(p.emoji,style:TextStyle(fontSize:compact?32:58)));
     if(p.imageUrl.isEmpty)return fallback;
     return Image.network(p.imageUrl,fit:BoxFit.cover,width:double.infinity,
       errorBuilder:(_,__,___)=>fallback,
       loadingBuilder:(context,image,progress)=>progress==null?image:fallback);
   }
 
-  Widget _tile(Product p){
+  Widget _tile(Product p,{required bool compact}){
     final amount=quantities[p.id]??0;
     final selected=favorites.contains(p.id);
     return Material(color:Colors.white,borderRadius:BorderRadius.circular(15),
       clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>onProductTap(p),
-      child:Padding(padding:const EdgeInsets.all(5),child:Column(
+      child:Padding(padding:EdgeInsets.all(compact?4:5),child:Column(
         crossAxisAlignment:CrossAxisAlignment.start,children:[
           Expanded(child:Stack(fit:StackFit.expand,children:[
-            ClipRRect(borderRadius:BorderRadius.circular(12),child:_photo(p)),
+            ClipRRect(borderRadius:BorderRadius.circular(12),child:_photo(p,compact:compact)),
             if(!p.available)Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(
               color:Colors.white.withValues(alpha:0.58),
               borderRadius:BorderRadius.circular(12)))),
-            if(!p.available)Positioned(top:0,left:0,child:Container(
-              padding:const EdgeInsets.symmetric(horizontal:6,vertical:5),
+            if(!p.available)Positioned(top:0,left:0,right:compact?32:null,child:Container(
+              padding:EdgeInsets.symmetric(horizontal:compact?2:6,vertical:compact?3:5),
               decoration:const BoxDecoration(color:Color(0xFFE8ECF1),
                 borderRadius:BorderRadius.only(bottomRight:Radius.circular(9))),
-              child:Text(tr('Sold out','स्टॉक खत्म'),style:const TextStyle(fontSize:10,color:_ink)))),
+              child:Text(tr('Sold out','स्टॉक खत्म'),maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:compact?9:10,color:_ink)))),
             Positioned(top:1,right:1,child:Material(color:Colors.white.withValues(alpha:0.95),
               shape:const CircleBorder(),child:IconButton(
                 tooltip:selected?tr('Remove favorite','पसंदीदा हटाएँ'):tr('Add favorite','पसंदीदा जोड़ें'),
+                constraints:compact?const BoxConstraints.tightFor(width:32,height:32):null,
+                padding:compact?EdgeInsets.zero:const EdgeInsets.all(8),
                 visualDensity:VisualDensity.compact,icon:Icon(
                   selected?Icons.favorite:Icons.favorite_border,
-                  size:21,color:const Color(0xFFD82971)),onPressed:()=>onFavoriteTap(p)))),
-            Positioned(left:5,right:5,bottom:5,child:SizedBox(height:36,
+                  size:compact?18:21,color:const Color(0xFFD82971)),onPressed:()=>onFavoriteTap(p)))),
+            Positioned(left:compact?1:5,right:compact?1:5,bottom:compact?2:5,child:SizedBox(height:36,
               child:!p.available?Container(
                 alignment:Alignment.center,
                 decoration:BoxDecoration(color:Colors.white,
                   borderRadius:BorderRadius.circular(10),
                   border:Border.all(color:const Color(0xFFC7D0DA))),
                 child:Text(tr('Unavailable','उपलब्ध नहीं'),
-                  style:const TextStyle(color:_muted,fontWeight:FontWeight.bold,fontSize:11)))
+                  maxLines:2,textAlign:TextAlign.center,overflow:TextOverflow.ellipsis,
+                  style:TextStyle(color:_muted,fontWeight:FontWeight.bold,fontSize:compact?9:11)))
               :amount==0?OutlinedButton(
                 style:OutlinedButton.styleFrom(backgroundColor:Colors.white,
                   foregroundColor:_green,side:const BorderSide(color:_green,width:1.5),
                   padding:EdgeInsets.zero,shape:RoundedRectangleBorder(
                     borderRadius:BorderRadius.circular(10))),
                 onPressed:()=>onQuantityChanged(p,1),
-                child:Text(tr('ADD','जोड़ें'),style:const TextStyle(fontWeight:FontWeight.w900)))
+                child:Text(tr('ADD','जोड़ें'),style:TextStyle(fontWeight:FontWeight.w900,fontSize:compact?11:14)))
               :Container(
                 decoration:BoxDecoration(color:Colors.white,
                   border:Border.all(color:_green,width:1.5),
                   borderRadius:BorderRadius.circular(10)),
                 child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
-                  InkWell(onTap:()=>onQuantityChanged(p,-1),child:const Icon(Icons.remove,color:_green,size:20)),
-                  Text('$amount',style:const TextStyle(color:_green,fontWeight:FontWeight.w800)),
+                  InkWell(onTap:()=>onQuantityChanged(p,-1),child:Icon(Icons.remove,color:_green,size:compact?16:20)),
+                  Text('$amount',style:TextStyle(color:_green,fontWeight:FontWeight.w800,fontSize:compact?12:14)),
                   InkWell(onTap:amount>=99?null:()=>onQuantityChanged(p,1),
-                    child:const Icon(Icons.add,color:_green,size:20)),
+                    child:Icon(Icons.add,color:_green,size:compact?16:20)),
                 ])))),
           ])),
           const SizedBox(height:6),
@@ -155,20 +158,25 @@ class StoreGallery extends StatelessWidget {
   }
 
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(ctx,bounds){
-    final rail=bounds.maxWidth<370?80.0:98.0;
-    final gridSpace=bounds.maxWidth-rail-20;
-    final cols=gridSpace>=750?4:gridSpace>=485?3:2;
-    final width=(gridSpace-10*(cols-1))/cols;
-    final height=width.clamp(120.0,185.0)+112.0;
+    final compact=bounds.maxWidth<760;
+    final rail=compact?(bounds.maxWidth*0.18).clamp(54.0,80.0).toDouble():98.0;
+    final inset=compact?4.0:10.0;
+    final gap=compact?5.0:10.0;
+    final gridSpace=bounds.maxWidth-rail-2*inset;
+    final cols=gridSpace>=750?4:3;
+    final width=(gridSpace-gap*(cols-1))/cols;
+    final textExtra=(MediaQuery.textScalerOf(context).scale(14)-14).clamp(0.0,70.0)*9;
+    final height=compact?width.clamp(75.0,155.0)+175.0+textExtra:
+      width.clamp(120.0,185.0)+112.0+textExtra;
     return Row(children:[
       SizedBox(width:rail,child:DecoratedBox(
         decoration:const BoxDecoration(color:Colors.white,
           border:Border(right:BorderSide(color:Color(0xFFE3EAF0)))),
         child:ListView.separated(
-          padding:const EdgeInsets.symmetric(horizontal:4,vertical:10),
+          padding:EdgeInsets.symmetric(horizontal:compact?2:4,vertical:8),
           itemCount:categories.length,
           separatorBuilder:(_,__)=>const SizedBox(height:5),
-          itemBuilder:(_,i)=>_category(categories[i])))),
+          itemBuilder:(_,i)=>_category(categories[i],compact:compact)))),
       Expanded(child:products.isEmpty?Center(child:Padding(
         padding:const EdgeInsets.all(15),
         child:Text(tr('No matching products','कोई मिलता उत्पाद नहीं'),
@@ -181,12 +189,12 @@ class StoreGallery extends StatelessWidget {
             return false;
           },
           child:CustomScrollView(slivers:[
-          SliverPadding(padding:const EdgeInsets.fromLTRB(10,10,10,16),
+          SliverPadding(padding:EdgeInsets.fromLTRB(inset,8,inset,16),
             sliver:SliverGrid.builder(itemCount:products.length,
               gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount:cols,mainAxisExtent:height,
-                mainAxisSpacing:10,crossAxisSpacing:10),
-              itemBuilder:(_,i)=>_tile(products[i]))),
+                mainAxisSpacing:gap,crossAxisSpacing:gap),
+              itemBuilder:(_,i)=>_tile(products[i],compact:compact))),
         ]))),
     ]);
   });
