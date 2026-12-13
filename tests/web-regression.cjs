@@ -191,6 +191,16 @@ const tick=()=>new Promise(r=>setImmediate(r));
     }
   };
   c.run('shared/api-client.js');c.run('web/mandi-pricing.js');c.run('web/storefront.js');await tick();await tick();
+  const lanes=c.nodes.products.children;
+  assert.equal(lanes.length,3,'catalog has three independent product lanes');
+  assert.ok(lanes.every(lane=>lane.className==='product-scroll-column'));
+  assert.equal(lanes.reduce((sum,lane)=>sum+lane.children.length,0),catalog.products.length);
+  lanes.forEach((lane,index)=>lane.scrollTop=25*(index+1));
+  c.nodes.filters.scrollTop=40;
+  vm.runInContext('render()',c.ctx);
+  assert.deepEqual(c.nodes.products.children.map(lane=>lane.scrollTop),[25,50,75]);
+  assert.equal(c.nodes.filters.scrollTop,40);
+
   assert.equal(vm.runInContext("productSearchScore({name:'Lady Finger',hindi:'भिंडी',category:'Vegetables',searchKeywords:['bhindi','lady finger','okra']},'okra')",c.ctx),1);
   assert.equal(vm.runInContext("productSearchScore({name:'Lady Finger',hindi:'भिंडी',category:'Vegetables',searchKeywords:['bhindi','lady finger','okra']},'ladyfinger')",c.ctx),0);
   assert.equal(vm.runInContext("productSearchScore({name:'Lady Finger',hindi:'भिंडी',category:'Vegetables',searchKeywords:['bhindi','lady finger','okra']},'करेला')",c.ctx),null);
