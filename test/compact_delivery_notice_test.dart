@@ -52,7 +52,11 @@ void main(){
        quantities:const {},favorites:const {},onCategorySelected:(_){},
        onProductTap:(_){},onQuantityChanged:(_,__) {},onFavoriteTap:(_){},
        onCatalogScroll:offsets.add)))));
-    await tester.drag(find.byType(CustomScrollView),const Offset(0,-300));
+    final productLane=find.byWidgetPredicate((widget)=>widget is ListView &&
+      widget.key is ValueKey<String> &&
+      (widget.key as ValueKey<String>).value.startsWith('product-column-0-'));
+    expect(productLane,findsOneWidget);
+    await tester.drag(productLane,const Offset(0,-300));
     await tester.pump();
     expect(offsets.any((o)=>o>24),true);
   });
