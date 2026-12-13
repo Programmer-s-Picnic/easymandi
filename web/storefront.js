@@ -244,6 +244,7 @@ function render(){
     if(!valid.has(id))delete cart[id]
   });
   save();
+  const categoryOffset=el('filters').scrollTop||0;
   el('filters').innerHTML='';
   data.categories.forEach(c=>{
     let b=document.createElement('button');
@@ -265,6 +266,7 @@ function render(){
     };
     el('filters').append(b)
   });
+  el('filters').scrollTop=categoryOffset;
   const q=normalizedProductSearch(el('search').value);
   let list=data.products.filter(p=>(category==='All'||p.category===category)&&(!favoritesOnly||favoriteIds.has(String(p.id)))&&productSearchScore(p,q)!==null);
   if(q)list.sort((a,b)=>productSearchScore(a,q)-productSearchScore(b,q));
@@ -278,9 +280,30 @@ function render(){
     favoritesButton.textContent=favoritesOnly?t('showAllProducts'):t('showFavorites');
     favoritesButton.setAttribute('aria-pressed',String(favoritesOnly));
   }
-  el('products').innerHTML='';
-  for(const p of list)el('products').append(createProductCard(p));
-  if(!list.length)el('products').textContent=q?'No matching products / कोई मिलान नहीं मिला। Try another name or spelling.':t('noProducts');
+  const container=el('products');
+  const laneKey=JSON.stringify([category,list.map(p=>String(p.id))]);
+  const keepPosition=container.dataset.laneKey===laneKey;
+  const oldOffsets=Array.from(container.children).map(lane=>lane.scrollTop||0);
+  container.dataset.laneKey=laneKey;
+  container.replaceChildren();
+  if(!list.length){
+    const empty=document.createElement('p');
+    empty.className='catalog-empty';
+    empty.textContent=q?'No matching products / कोई मिलान नहीं मिला। Try another name or spelling.':t('noProducts');
+    container.append(empty);
+  }else{
+    const lanes=Array.from({length:3},(_,index)=>{
+      const lane=document.createElement('div');
+      lane.className='product-scroll-column';
+      lane.tabIndex=0;
+      lane.setAttribute('role','region');
+      lane.setAttribute('aria-label', (window.EMI18n?.lang==='hi'?'उत्पाद कॉलम ':'Product column ')+(index+1));
+      container.append(lane);
+      return lane;
+    });
+    list.forEach((p,index)=>lanes[index%3].append(createProductCard(p)));
+    if(keepPosition)lanes.forEach((lane,index)=>{lane.scrollTop=oldOffsets[index]||0;});
+  }
   el('basketButton').textContent=t('basket')+' · '+Object.values(cart).reduce((a,b)=>a+b,0);
   deliveryProgress();
   window.dispatchEvent(new Event('easy-mandi-catalog-rendered'));
