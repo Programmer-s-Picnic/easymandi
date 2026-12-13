@@ -175,11 +175,8 @@ class StoreGallery extends StatelessWidget {
       SizedBox(width:rail,child:DecoratedBox(
         decoration:const BoxDecoration(color:Colors.white,
           border:Border(right:BorderSide(color:Color(0xFFE3EAF0)))),
-        child:ListView.separated(
-          key:const ValueKey('category-scroll'),primary:false,
-          padding:EdgeInsets.symmetric(horizontal:compact?2:4,vertical:8),
-          itemCount:categories.length,
-          separatorBuilder:(_,__)=>const SizedBox(height:5),
+        child:_CategoryScrollRail(
+          compact:compact,itemCount:categories.length,
           itemBuilder:(_,i)=>_category(categories[i],compact:compact)))),
       Expanded(child:products.isEmpty?Center(child:Padding(
         padding:const EdgeInsets.all(15),
@@ -224,4 +221,44 @@ class StoreGallery extends StatelessWidget {
 
     ]);
   });
+}
+
+// A dedicated controller keeps category gestures and position independent of
+// every product lane, including when the catalogue is filtered or rebuilt.
+class _CategoryScrollRail extends StatefulWidget {
+  const _CategoryScrollRail({required this.compact,required this.itemCount,
+    required this.itemBuilder});
+  final bool compact;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_CategoryScrollRail> createState()=>_CategoryScrollRailState();
+}
+
+class _CategoryScrollRailState extends State<_CategoryScrollRail> {
+  final _controller=ScrollController();
+
+  @override
+  void dispose(){
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context)=>Scrollbar(
+    controller:_controller,
+    thumbVisibility:true,
+    thickness:3,
+    radius:const Radius.circular(3),
+    child:ListView.separated(
+      key:const ValueKey('category-scroll'),
+      controller:_controller,primary:false,
+      physics:const AlwaysScrollableScrollPhysics(),
+      padding:EdgeInsets.fromLTRB(widget.compact?2:4,8,5,12),
+      itemCount:widget.itemCount,
+      separatorBuilder:(_,__)=>const SizedBox(height:5),
+      itemBuilder:widget.itemBuilder,
+    ),
+  );
 }
