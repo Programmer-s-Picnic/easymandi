@@ -168,11 +168,15 @@ class StoreGallery extends StatelessWidget {
     final textExtra=(MediaQuery.textScalerOf(context).scale(14)-14).clamp(0.0,70.0)*9;
     final height=compact?width.clamp(75.0,155.0)+175.0+textExtra:
       width.clamp(120.0,185.0)+112.0+textExtra;
+    // Changes to the visible catalogue reset only the product lanes; cart
+    // and favorite updates keep all existing scroll positions.
+    final laneKey='$selectedCategory:${products.map((p)=>p.id).join(',')}';
     return Row(children:[
       SizedBox(width:rail,child:DecoratedBox(
         decoration:const BoxDecoration(color:Colors.white,
           border:Border(right:BorderSide(color:Color(0xFFE3EAF0)))),
         child:ListView.separated(
+          key:const ValueKey('category-scroll'),primary:false,
           padding:EdgeInsets.symmetric(horizontal:compact?2:4,vertical:8),
           itemCount:categories.length,
           separatorBuilder:(_,__)=>const SizedBox(height:5),
@@ -181,21 +185,43 @@ class StoreGallery extends StatelessWidget {
         padding:const EdgeInsets.all(15),
         child:Text(tr('No matching products','कोई मिलता उत्पाद नहीं'),
           textAlign:TextAlign.center)))
-        :NotificationListener<ScrollNotification>(
-          onNotification:(notification){
-            if(notification.depth==0 && notification is ScrollUpdateNotification){
-              onCatalogScroll?.call(notification.metrics.pixels);
-            }
-            return false;
-          },
-          child:CustomScrollView(slivers:[
-          SliverPadding(padding:EdgeInsets.fromLTRB(inset,8,inset,16),
-            sliver:SliverGrid.builder(itemCount:products.length,
-              gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount:cols,mainAxisExtent:height,
-                mainAxisSpacing:gap,crossAxisSpacing:gap),
-              itemBuilder:(_,i)=>_tile(products[i],compact:compact))),
-        ]))),
+        :Padding(
+          padding:EdgeInsets.symmetric(horizontal:inset),
+          child:Row(
+            crossAxisAlignment:CrossAxisAlignment.stretch,
+            children:[
+              for(var col=0;col<cols;col++) ...[
+                if(col>0)SizedBox(width:gap),
+                Expanded(child:NotificationListener<ScrollNotification>(
+                  onNotification:(notification){
+                    if(notification.depth==0 && notification is ScrollUpdateNotification){
+                      onCatalogScroll?.call(notification.metrics.pixels);
+                    }
+                    return false;
+                  },
+                  child:ListView.builder(
+                    key:ValueKey('product-column-$col-$laneKey'),
+                    primary:false,
+                    padding:const EdgeInsets.only(top:8,bottom:16),
+                    itemCount:(products.length+cols-1-col)~/cols,
+                    itemExtent:height+gap,
+                    itemBuilder:(_,row){
+                      final product=products[row*cols+col];
+                      return Padding(
+                        padding:EdgeInsets.only(bottom:gap),
+                        child:KeyedSubtree(
+                          key:ValueKey(product.id),
+                          child:_tile(product,compact:compact),
+                        ),
+                      );
+                    },
+                  ),
+                )),
+              ],
+            ],
+          ),
+        )),
+
     ]);
   });
 }
