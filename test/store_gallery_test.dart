@@ -53,7 +53,7 @@ void main() {
         products:products,categories:categories,selectedCategory:'All',
         quantities:const {},favorites:const {},
         onCategorySelected:(_){},onProductTap:(_){},
-        onQuantityChanged:(_,_){},onFavoriteTap:(_){},
+        onQuantityChanged:(_product,_delta){},onFavoriteTap:(_){},
       )),
     ))));
     final lists=find.byType(ListView);
